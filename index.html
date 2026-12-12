@@ -1,0 +1,1532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>PETALOGIC — Cosmos (Seed 548432)</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: #050608;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: #e7dbff;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    canvas {
+      display: block;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      touch-action: none;
+      cursor: crosshair;
+    }
+
+    .hud {
+      position: fixed;
+      left: max(14px, env(safe-area-inset-left));
+      bottom: max(14px, env(safe-area-inset-bottom));
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      z-index: 10;
+      opacity: 0.38;
+      transition: opacity 0.25s ease;
+      max-width: calc(100vw - 28px);
+    }
+
+    .hud:hover,
+    .hud:focus-within {
+      opacity: 0.96;
+    }
+
+    @media (hover: none) {
+      .hud {
+        opacity: 0.72;
+      }
+    }
+
+    .pill {
+      background: rgba(14, 16, 26, 0.74);
+      border: 1px solid rgba(141, 123, 255, 0.32);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: #e7dbff;
+      font-size: 11px;
+      letter-spacing: 0.05em;
+      padding: 7px 12px;
+      min-height: 32px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: border-color 0.2s ease, background 0.2s ease, transform 0.15s ease;
+    }
+
+    .pill:hover {
+      border-color: rgba(232, 226, 122, 0.65);
+      background: rgba(24, 27, 44, 0.88);
+    }
+
+    .pill:active {
+      transform: scale(0.96);
+    }
+
+    .pill.active {
+      border-color: rgba(232, 226, 122, 0.75);
+      color: #f4efae;
+    }
+
+    .hint {
+      position: fixed;
+      top: max(14px, env(safe-area-inset-top));
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      color: rgba(231, 219, 255, 0.45);
+      background: rgba(12, 14, 22, 0.45);
+      border: 1px solid rgba(141, 123, 255, 0.18);
+      padding: 5px 12px;
+      border-radius: 999px;
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      pointer-events: none;
+      opacity: 1;
+      transition: opacity 1.2s ease;
+      white-space: nowrap;
+      z-index: 9;
+    }
+
+    .hint.fade {
+      opacity: 0;
+    }
+
+    .copyright {
+      position: fixed;
+      right: max(16px, env(safe-area-inset-right));
+      bottom: max(18px, env(safe-area-inset-bottom));
+      font-size: 11px;
+      letter-spacing: 0.04em;
+      color: rgba(231, 219, 255, 0.26);
+      pointer-events: none;
+      z-index: 8;
+    }
+
+    .json-panel {
+      position: fixed;
+      left: max(14px, env(safe-area-inset-left));
+      bottom: calc(max(14px, env(safe-area-inset-bottom)) + 48px);
+      width: min(370px, calc(100vw - 28px));
+      max-height: min(52vh, 420px);
+      overflow: auto;
+      background: rgba(8, 10, 16, 0.9);
+      border: 1px solid rgba(141, 123, 255, 0.34);
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11px;
+      line-height: 1.48;
+      color: #d6ccff;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      display: none;
+      z-index: 20;
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.55);
+    }
+
+    .json-panel.open {
+      display: block;
+    }
+
+    .poem-box {
+      position: fixed;
+      left: clamp(28px, 6.5vw, 96px);
+      top: 48%;
+      transform: translateY(-50%);
+      max-width: min(420px, 37vw);
+      z-index: 9;
+      cursor: pointer;
+      padding: 18px 20px;
+      border-radius: 16px;
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+
+    .poem-box.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .poem-ornament {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.9s ease 0.25s, transform 0.9s ease 0.25s;
+    }
+
+    .poem-box.visible .poem-ornament {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .poem-rule {
+      width: 34px;
+      height: 1px;
+      background: linear-gradient(90deg, rgba(232, 226, 122, 0.85), rgba(141, 123, 255, 0.15));
+    }
+
+    .poem-tag {
+      font-size: 10px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: rgba(232, 226, 122, 0.82);
+    }
+
+    .poem-lines {
+      font-family: "Palatino Linotype", "Book Antiqua", Georgia, "Times New Roman", serif;
+      font-style: italic;
+      font-size: clamp(19px, 2.25vw, 29px);
+      line-height: 1.62;
+      color: rgba(239, 232, 255, 0.92);
+      text-shadow: 0 0 22px rgba(141, 123, 255, 0.35), 0 2px 12px rgba(5, 6, 8, 0.9);
+    }
+
+    .poem-line {
+      display: block;
+      opacity: 0;
+      transform: translateY(14px);
+      filter: blur(5px);
+      transition: opacity 1.15s ease, transform 1.15s cubic-bezier(0.22, 1, 0.36, 1), filter 1.15s ease;
+    }
+
+    .poem-box.visible .poem-line {
+      opacity: 1;
+      transform: translateY(0);
+      filter: blur(0);
+    }
+
+    .poem-box.visible .poem-line:nth-child(1) { transition-delay: 0.55s; }
+    .poem-box.visible .poem-line:nth-child(2) { transition-delay: 1.1s; }
+    .poem-box.visible .poem-line:nth-child(3) { transition-delay: 1.65s; }
+    .poem-box.visible .poem-line:nth-child(4) { transition-delay: 2.2s; }
+
+    .glow-word {
+      color: #f6efc0;
+      text-shadow: 0 0 18px rgba(232, 226, 122, 0.55), 0 0 32px rgba(141, 123, 255, 0.45);
+      animation: wordBreath 4.6s ease-in-out infinite;
+    }
+
+    @keyframes wordBreath {
+      0%, 100% {
+        text-shadow: 0 0 14px rgba(232, 226, 122, 0.45), 0 0 26px rgba(141, 123, 255, 0.35);
+      }
+      50% {
+        text-shadow: 0 0 24px rgba(232, 226, 122, 0.85), 0 0 38px rgba(231, 219, 255, 0.65);
+      }
+    }
+
+    .poem-footer {
+      margin-top: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      color: rgba(231, 219, 255, 0.42);
+      opacity: 0;
+      transition: opacity 1s ease 2.6s;
+    }
+
+    .poem-box.visible .poem-footer {
+      opacity: 1;
+    }
+
+    @media (max-width: 819px) {
+      .poem-box {
+        left: 50%;
+        top: auto;
+        bottom: calc(max(12px, env(safe-area-inset-bottom)) + 52px);
+        transform: translateX(-50%);
+        width: min(440px, calc(100vw - 24px));
+        max-width: none;
+        text-align: center;
+        padding: 12px 16px 10px;
+        background: radial-gradient(ellipse at center, rgba(10, 11, 20, 0.66) 0%, rgba(5, 6, 8, 0.22) 75%, rgba(5, 6, 8, 0) 100%);
+      }
+
+      .poem-ornament {
+        justify-content: center;
+        margin-bottom: 8px;
+      }
+
+      .poem-lines {
+        font-size: clamp(15px, 4.1vw, 19px);
+        line-height: 1.52;
+      }
+
+      .poem-footer {
+        justify-content: center;
+        margin-top: 8px;
+        font-size: 10px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .hud {
+        gap: 6px;
+        bottom: max(12px, env(safe-area-inset-bottom));
+      }
+
+      .pill {
+        font-size: 11px;
+        padding: 7px 10px;
+        min-height: 34px;
+      }
+
+      .copyright {
+        top: max(12px, env(safe-area-inset-top));
+        right: max(12px, env(safe-area-inset-right));
+        bottom: auto;
+        font-size: 9.5px;
+        opacity: 0.55;
+      }
+
+      .hint {
+        top: max(10px, env(safe-area-inset-top));
+        left: max(12px, env(safe-area-inset-left));
+        transform: none;
+        bottom: auto;
+        font-size: 10px;
+        padding: 4px 9px;
+      }
+
+      .json-panel {
+        bottom: calc(max(12px, env(safe-area-inset-bottom)) + 52px);
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="scene"></canvas>
+
+  <div class="hint" id="hint">Move or tap to stir the breeze &amp; pollen</div>
+
+  <div class="poem-box" id="poemBox" title="Click for next verse">
+    <div class="poem-ornament">
+      <span class="poem-rule"></span>
+      <span class="poem-tag" id="poemTag">COSMOS · STARLIGHT</span>
+    </div>
+    <div class="poem-lines" id="poemLines"></div>
+    <div class="poem-footer" id="poemFooter">✦ Tap verse to read next (1 / 4)</div>
+  </div>
+
+  <div class="hud">
+    <button class="pill" id="btnReplay" title="Replay growth & bloom">Replay Bloom</button>
+    <button class="pill" id="btnPause" title="Pause / Resume animation">Pause</button>
+    <button class="pill" id="btnBreeze" title="Toggle gentle breeze intensity">Breeze</button>
+    <button class="pill active" id="btnLines" title="Show / Hide poetic lines">Lines</button>
+    <button class="pill" id="btnJson" title="Inspect JSON parameters">JSON</button>
+  </div>
+  <div class="copyright" id="copyright"></div>
+  <pre class="json-panel" id="jsonPanel"></pre>
+
+  <script>
+    const FLOWER_SPEC = {
+      "app": "PETALOGIC",
+      "schema": 1,
+      "createdAt": "2026-12-12T07:03:53.882Z",
+      "seed": 548432,
+      "species": "cosmos",
+      "collection": "A",
+      "copyright": "© 2026 Alankar Janawalekar. All Rights Reserved.",
+      "params": {
+        "species": "cosmos",
+        "collection": "A",
+        "seed": 548432,
+        "quality": "high",
+        "annotations": false,
+        "primary": "#8d7bff",
+        "secondary": "#e7dbff",
+        "accent": "#e8e27a",
+        "background": "#050608",
+        "petalCount": 13,
+        "petalLength": 1.162657235050574,
+        "petalWidth": 0.8071956001920626,
+        "curvature": 1.1114204101962968,
+        "symmetry": 0.836865631036926,
+        "stemHeight": 440,
+        "leafCount": 2,
+        "branching": 0.5,
+        "viewTilt": 36.726263595046476,
+        "filamentDensity": 0.42788993088761346,
+        "filamentLength": 0.3908707018941641,
+        "branchDensity": 0.7565396158024669,
+        "particleCount": 220,
+        "veinComplexity": 0.5,
+        "complexity": 0.6638948870357126,
+        "gradient": 0.6,
+        "transparency": 0.1,
+        "colorVariation": 0.4,
+        "glow": 0.5,
+        "bloomFx": 0.55,
+        "lightAngle": 315,
+        "particleBrightness": 0.8,
+        "contrast": 1,
+        "translucency": 0.5,
+        "growth": 1,
+        "wind": 0.35,
+        "particleMotion": 0.8,
+        "bloom": 1,
+        "speed": 1,
+        "stage": 0
+      }
+    };
+
+    const P = FLOWER_SPEC.params;
+
+    function createRNG(seed) {
+      let a = seed >>> 0;
+      return function () {
+        a |= 0;
+        a = (a + 0x6D2B79F5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    function hexToRgb(hex) {
+      const clean = hex.replace('#', '');
+      const num = parseInt(clean, 16);
+      return {
+        r: (num >> 16) & 255,
+        g: (num >> 8) & 255,
+        b: num & 255
+      };
+    }
+
+    function mixRgb(a, b, t) {
+      return {
+        r: Math.round(a.r + (b.r - a.r) * t),
+        g: Math.round(a.g + (b.g - a.g) * t),
+        b: Math.round(a.b + (b.b - a.b) * t)
+      };
+    }
+
+    function rgba(c, alpha) {
+      return `rgba(${c.r}, ${c.g}, ${c.b}, ${alpha})`;
+    }
+
+    const COL_PRIMARY = hexToRgb(P.primary);
+    const COL_SECONDARY = hexToRgb(P.secondary);
+    const COL_ACCENT = hexToRgb(P.accent);
+    const COL_WHITE = { r: 255, g: 255, b: 255 };
+    const COL_DEEP_VIOLET = { r: 102, g: 82, b: 222 };
+    const COL_SOFT_PINK_VIOLET = { r: 176, g: 136, b: 255 };
+
+    const canvas = document.getElementById('scene');
+    const ctx = canvas.getContext('2d');
+
+    // Offscreen canvases for crisp flower + multi-pass optical bloom
+    const flowerCanvas = document.createElement('canvas');
+    const flowerCtx = flowerCanvas.getContext('2d');
+    const bloomNearCanvas = document.createElement('canvas');
+    const bloomNearCtx = bloomNearCanvas.getContext('2d');
+    const bloomFarCanvas = document.createElement('canvas');
+    const bloomFarCtx = bloomFarCanvas.getContext('2d');
+
+    document.getElementById('copyright').textContent = FLOWER_SPEC.copyright;
+    document.getElementById('jsonPanel').textContent = JSON.stringify(FLOWER_SPEC, null, 2);
+
+    let width = 0;
+    let height = 0;
+    let dpr = 1;
+    let scale = 1;
+    let isMobile = false;
+    let isNarrowLayout = false;
+    let linesVisible = true;
+    let currentAnchorX = 0;
+
+    const VERSES = [
+      {
+        tag: 'COSMOS · STARLIGHT',
+        lines: [
+          'Even in the quietest dark,',
+          'some blooms are spun from <span class="glow-word">starlight</span>—',
+          'softly glowing, endlessly reaching,',
+          'just to remind you how <span class="glow-word">rare</span> you are.'
+        ]
+      },
+      {
+        tag: 'PETALS OF LIGHT',
+        lines: [
+          'A thousand threads of <span class="glow-word">violet light</span>,',
+          'woven through the silent night—',
+          'every petal whispers softly:',
+          'some beauty was <span class="glow-word">meant to shine</span>.'
+        ]
+      },
+      {
+        tag: 'MOONLIT BLOOM',
+        lines: [
+          'Like a cosmos leaning toward the moon,',
+          'my thoughts drift <span class="glow-word">quietly</span> to you—',
+          'unhurried, luminous, and true,',
+          '<span class="glow-word">blooming</span> in the dark.'
+        ]
+      },
+      {
+        tag: 'SEED OF HOPE',
+        lines: [
+          'Hold gently to the <span class="glow-word">light within</span>,',
+          'let every quiet moment begin—',
+          'even the smallest seed of hope',
+          'can turn the night into a <span class="glow-word">sky</span>.'
+        ]
+      }
+    ];
+    let verseIndex = 0;
+    let verseTimer = null;
+
+    function renderVerse(idx, immediate = false) {
+      const box = document.getElementById('poemBox');
+      const tagEl = document.getElementById('poemTag');
+      const linesEl = document.getElementById('poemLines');
+      const footerEl = document.getElementById('poemFooter');
+      const v = VERSES[idx];
+
+      box.classList.remove('visible');
+      clearTimeout(verseTimer);
+
+      const applyContent = () => {
+        tagEl.textContent = v.tag;
+        linesEl.innerHTML = v.lines.map((l) => `<span class="poem-line">${l}</span>`).join('');
+        footerEl.textContent = `✦ Tap verse to read next (${idx + 1} / ${VERSES.length})`;
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            if (linesVisible) box.classList.add('visible');
+          });
+        });
+      };
+
+      if (immediate) {
+        applyContent();
+      } else {
+        verseTimer = setTimeout(applyContent, 260);
+      }
+    }
+
+    // Precomputed deterministic structures
+    let petals = [];
+    let stamens = [];
+    let bgParticles = [];
+    let fgParticles = [];
+    let spores = [];
+    let stemFibers = [];
+    let leaves = [];
+    let hotspots = [];
+
+    // Interactive pointer & ripple state
+    const pointer = {
+      x: 0,
+      y: 0,
+      vx: 0,
+      vy: 0,
+      active: false,
+      energy: 0
+    };
+    let ripples = [];
+    let breezeBoost = 1;
+
+    function buildGeometry() {
+      const rng = createRNG(P.seed);
+
+      // 1. Petals & Filament Network
+      petals = [];
+      const count = P.petalCount;
+      const irregularity = 1 - P.symmetry;
+      const baseOffset = -Math.PI * 0.5 + (rng() - 0.5) * 0.14;
+      const strandsPerPetal = Math.round(38 + P.filamentDensity * 54 + P.complexity * 20);
+      const halfAngleBase = ((Math.PI * 2) / count) * (0.46 + P.petalWidth * 0.24);
+
+      for (let i = 0; i < count; i++) {
+        const angleJitter = (rng() - 0.5) * irregularity * 0.52;
+        const centerAngle = baseOffset + (i / count) * Math.PI * 2 + angleJitter;
+        const lenVar = 0.88 + rng() * 0.26;
+        const widthVar = 0.86 + rng() * 0.28;
+        const petalCurl = (rng() - 0.5) * 0.22 * P.curvature;
+        const cupBias = 0.82 + rng() * 0.36;
+        const petalHueShift = (rng() - 0.5) * P.colorVariation;
+        const bloomDelay = (i % 2) * 0.06 + rng() * 0.12;
+
+        const strands = [];
+        for (let s = 0; s < strandsPerPetal; s++) {
+          const uSpread = rng() * 2 - 1;
+          const angularFrac = Math.sign(uSpread) * Math.pow(Math.abs(uSpread), 0.76);
+          const strandAngle = centerAngle + angularFrac * halfAngleBase * widthVar;
+
+          const isOuterWisp = rng() < 0.44;
+          const lengthFactor = (0.72 + rng() * 0.32 + (isOuterWisp ? P.filamentLength * 0.44 : 0)) * lenVar;
+
+          const knots = [];
+          const numKnots = 5;
+          let driftAngle = strandAngle;
+          const curlDir = (angularFrac * 0.46 + (rng() - 0.5) * 0.6 + petalCurl) * P.curvature;
+
+          for (let k = 0; k <= numKnots; k++) {
+            const t = k / numKnots;
+            if (k > 0) {
+              driftAngle += curlDir * 0.085 * Math.pow(t, 1.35) + (rng() - 0.5) * 0.045 * P.complexity;
+            }
+            const r = t * lengthFactor;
+            const zLift = Math.pow(t, 1.45) * 0.44 * P.curvature * cupBias;
+            knots.push({ t, r, angle: driftAngle, zLift });
+          }
+
+          const branches = [];
+          if (rng() < P.branchDensity * 0.88) {
+            const branchCount = rng() < P.branching * 0.65 ? 2 : 1;
+            for (let b = 0; b < branchCount; b++) {
+              const startT = 0.48 + rng() * 0.36;
+              const branchSpan = 0.22 + rng() * 0.34 * P.filamentLength * 1.6;
+              const forkSign = rng() < 0.5 ? -1 : 1;
+              const forkAngle = forkSign * (0.045 + rng() * 0.14);
+              const tipCurl = forkSign * (0.03 + rng() * 0.11) * P.curvature;
+              branches.push({
+                startT,
+                endR: lengthFactor * (startT + branchSpan),
+                forkAngle,
+                tipCurl,
+                hasDot: rng() < 0.74,
+                hasRing: rng() < 0.19,
+                ringRadius: 1.3 + rng() * 1.4,
+                alpha: 0.28 + rng() * 0.46
+              });
+            }
+          }
+
+          const strandColorMix = Math.max(0, Math.min(1, 0.5 + petalHueShift + (rng() - 0.5) * P.colorVariation * 0.8));
+          strands.push({
+            knots,
+            branches,
+            colorMix: strandColorMix,
+            alpha: (0.24 + rng() * 0.48) * (1 - P.transparency * 0.35),
+            width: 0.45 + rng() * 0.85,
+            hasTipDot: rng() < 0.72,
+            hasTipRing: rng() < 0.2,
+            tipRingRadius: 1.4 + rng() * 1.7,
+            swayPhase: rng() * Math.PI * 2,
+            swayAmp: 0.65 + rng() * 0.9,
+            pulseOffset: rng() * Math.PI * 2,
+            hasPulse: rng() < 0.26
+          });
+        }
+
+        petals.push({
+          centerAngle,
+          halfSpan: halfAngleBase * widthVar,
+          lenVar,
+          cupBias,
+          bloomDelay,
+          hueShift: petalHueShift,
+          strands
+        });
+      }
+
+      // 2. Golden & Pearl Stamen Crown
+      stamens = [];
+      const stamenCount = 54;
+      for (let i = 0; i < stamenCount; i++) {
+        const ang = (i / stamenCount) * Math.PI * 2 + (rng() - 0.5) * 0.22;
+        const len = 0.055 + rng() * 0.145;
+        const zLift = 0.06 + rng() * 0.14;
+        stamens.push({
+          ang,
+          len,
+          zLift,
+          curl: (rng() - 0.5) * 0.26,
+          isGold: rng() < 0.68,
+          tipSize: 1.0 + rng() * 1.5,
+          phase: rng() * Math.PI * 2
+        });
+      }
+
+      // 3. Soft Radiant Hotspots
+      hotspots = [
+        { ox: 0.0, oy: 0.01, r: 0.19, alpha: 0.7, col: COL_WHITE },
+        { ox: -0.02, oy: -0.17, r: 0.24, alpha: 0.4, col: COL_WHITE },
+        { ox: 0.11, oy: -0.12, r: 0.18, alpha: 0.32, col: COL_SECONDARY },
+        { ox: -0.21, oy: -0.10, r: 0.16, alpha: 0.22, col: COL_SECONDARY }
+      ];
+
+      // 4. Stem Fibers
+      stemFibers = [];
+      for (let f = 0; f < 10; f++) {
+        stemFibers.push({
+          offsetX: (f / 9 - 0.5) * 4.2 + (rng() - 0.5) * 0.8,
+          wigglePhase: rng() * Math.PI * 2,
+          wiggleAmp: 0.6 + rng() * 1.4,
+          alpha: 0.28 + rng() * 0.45,
+          width: 0.7 + rng() * 0.9,
+          tint: rng()
+        });
+      }
+
+      // 5. Leaves (leafCount: 2)
+      leaves = [];
+      const leafConfigs = [
+        {
+          attachT: 0.61,
+          dir: -1,
+          len: 145,
+          archY: -36,
+          tipDropY: 62,
+          bladeWidth: 36,
+          glowTip: true
+        },
+        {
+          attachT: 0.73,
+          dir: 1,
+          len: 205,
+          archY: -32,
+          tipDropY: -8,
+          bladeWidth: 26,
+          glowTip: true
+        }
+      ];
+
+      const numVeins = Math.round(9 + P.veinComplexity * 12);
+      for (let l = 0; l < Math.min(P.leafCount, leafConfigs.length); l++) {
+        const cfg = leafConfigs[l];
+        const veins = [];
+        for (let v = 0; v < numVeins; v++) {
+          const frac = (v / (numVeins - 1)) * 2 - 1;
+          veins.push({
+            frac,
+            alpha: 0.28 + (1 - Math.abs(frac)) * 0.35 + rng() * 0.12
+          });
+        }
+        leaves.push({ ...cfg, veins });
+      }
+
+      // 6. Depth-Layered Particles (total = particleCount: 220)
+      bgParticles = [];
+      fgParticles = [];
+      for (let i = 0; i < P.particleCount; i++) {
+        const isForeground = i >= Math.floor(P.particleCount * 0.76);
+        const isBokeh = !isForeground && rng() < 0.34;
+        const colorRoll = rng();
+        let col = COL_SECONDARY;
+        if (colorRoll < 0.38) col = COL_ACCENT;
+        else if (colorRoll < 0.66) col = COL_WHITE;
+        else col = COL_PRIMARY;
+
+        const pt = {
+          nx: rng(),
+          ny: rng(),
+          radius: isBokeh
+            ? (7 + Math.pow(rng(), 1.45) * 21)
+            : (isForeground ? (1.2 + rng() * 2.4) : (1.0 + rng() * 2.8)),
+          isBokeh,
+          col,
+          alpha: isBokeh
+            ? (0.06 + rng() * 0.28) * P.particleBrightness
+            : (0.16 + rng() * 0.5) * P.particleBrightness,
+          vx: (rng() - 0.5) * (isForeground ? 0.015 : 0.008),
+          vy: -(0.002 + rng() * (isForeground ? 0.014 : 0.009)),
+          phase: rng() * Math.PI * 2,
+          pulseSpeed: 0.7 + rng() * 1.6,
+          driftAmp: 0.004 + rng() * 0.008
+        };
+
+        if (isForeground) fgParticles.push(pt);
+        else bgParticles.push(pt);
+      }
+
+      // 7. Rising Bioluminescent Spores from Blossom
+      spores = [];
+      for (let s = 0; s < 26; s++) {
+        spores.push({
+          life: rng(),
+          speed: 0.14 + rng() * 0.18,
+          angle: -Math.PI * 0.5 + (rng() - 0.5) * 2.2,
+          dist: 0.1 + rng() * 0.9,
+          swayFreq: 1.5 + rng() * 2.0,
+          swayAmp: 8 + rng() * 18,
+          size: 1.0 + rng() * 1.8,
+          isGold: rng() < 0.52,
+          phase: rng() * Math.PI * 2
+        });
+      }
+    }
+
+    function resize() {
+      width = window.innerWidth;
+      height = window.innerHeight;
+      isMobile = width < 680;
+      isNarrowLayout = width < 820;
+      dpr = Math.min(window.devicePixelRatio || 1, isMobile ? 1.75 : 2);
+
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      flowerCanvas.width = Math.round(width * dpr);
+      flowerCanvas.height = Math.round(height * dpr);
+      flowerCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const nearScale = isMobile ? 0.42 : 0.5;
+      bloomNearCanvas.width = Math.max(1, Math.round(width * nearScale));
+      bloomNearCanvas.height = Math.max(1, Math.round(height * nearScale));
+
+      const farScale = 0.25;
+      bloomFarCanvas.width = Math.max(1, Math.round(width * farScale));
+      bloomFarCanvas.height = Math.max(1, Math.round(height * farScale));
+
+      // Responsive fitting accounting for both flower and poetic lines
+      const padX = isNarrowLayout ? 20 : (linesVisible ? width * 0.34 : 48);
+      const padY = isNarrowLayout ? (linesVisible ? 195 : 64) : 44;
+      const scaleW = (width - padX) / 560;
+      const scaleH = (height - padY) / 720;
+      scale = Math.min(scaleW, scaleH);
+      scale = Math.max(0.36, Math.min(scale, 1.45));
+
+      if (currentAnchorX === 0) {
+        currentAnchorX = isNarrowLayout ? width * 0.5 : (linesVisible ? width * 0.67 : width * 0.535);
+      }
+    }
+
+    const baseTiltRad = (P.viewTilt * Math.PI) / 180;
+
+    function projectFlowerPoint(rNorm, angle, zLift, petalRadius, cx, cy, windDx, windDy, cosTilt, sinTilt) {
+      const r = rNorm * petalRadius;
+      const x3 = Math.cos(angle) * r;
+      const y3 = Math.sin(angle) * r;
+      const z3 = zLift * petalRadius;
+
+      const yProj = y3 * cosTilt - z3 * sinTilt;
+      const zDepth = y3 * sinTilt + z3 * cosTilt;
+      const cameraDist = petalRadius * 5.2;
+      const persp = cameraDist / (cameraDist - zDepth * 0.55);
+
+      const swayWeight = rNorm * rNorm;
+      return {
+        x: cx + x3 * persp + windDx * swayWeight,
+        y: cy + yProj * persp + windDy * swayWeight
+      };
+    }
+
+    function stemPointAt(t, baseX, baseY, headX, headY) {
+      const y = headY + (baseY - headY) * t;
+      const swayFollow = (1 - t) * (1 - t);
+      const curve = Math.sin(t * Math.PI) * 14 * scale + Math.sin(t * Math.PI * 1.6) * 4 * scale;
+      const x = baseX + (headX - baseX) * swayFollow + curve * (1 - swayFollow * 0.15);
+      return { x, y };
+    }
+
+    function drawStemAndLeaves(targetCtx, baseX, baseY, headX, headY, growthFactor, time) {
+      const effectiveT = Math.min(1, growthFactor * 1.42);
+      if (effectiveT <= 0.01) return;
+
+      targetCtx.save();
+      targetCtx.lineCap = 'round';
+      targetCtx.shadowColor = 'rgba(90, 210, 115, 0.55)';
+      targetCtx.shadowBlur = 10 * scale;
+
+      const steps = 28;
+      for (const fiber of stemFibers) {
+        targetCtx.beginPath();
+        for (let s = 0; s <= steps; s++) {
+          const frac = 1 - (s / steps) * effectiveT;
+          const pt = stemPointAt(frac, baseX, baseY, headX, headY);
+          const wig = Math.sin(frac * 9 + fiber.wigglePhase + time * 0.55) * fiber.wiggleAmp * scale;
+          const px = pt.x + fiber.offsetX * scale + wig * 0.4;
+          const py = pt.y;
+          if (s === 0) targetCtx.moveTo(px, py);
+          else targetCtx.lineTo(px, py);
+        }
+        const cStem = mixRgb({ r: 44, g: 122, b: 64 }, { r: 138, g: 235, b: 148 }, fiber.tint);
+        targetCtx.strokeStyle = rgba(cStem, fiber.alpha);
+        targetCtx.lineWidth = fiber.width * scale;
+        targetCtx.stroke();
+      }
+
+      // Travelling sap glow ascending along stem
+      if (effectiveT > 0.35) {
+        const pulseT = 1 - ((time * 0.24) % 1);
+        if (pulseT >= 1 - effectiveT) {
+          const pPos = stemPointAt(pulseT, baseX, baseY, headX, headY);
+          const gPulse = targetCtx.createRadialGradient(pPos.x, pPos.y, 0, pPos.x, pPos.y, 13 * scale);
+          gPulse.addColorStop(0, 'rgba(185, 255, 195, 0.48)');
+          gPulse.addColorStop(1, 'rgba(90, 210, 115, 0)');
+          targetCtx.fillStyle = gPulse;
+          targetCtx.beginPath();
+          targetCtx.arc(pPos.x, pPos.y, 13 * scale, 0, Math.PI * 2);
+          targetCtx.fill();
+        }
+      }
+
+      // Draw veined leaves
+      for (const leaf of leaves) {
+        const leafStartFrac = leaf.attachT;
+        const leafGrow = Math.max(0, Math.min(1, (effectiveT - (1 - leafStartFrac)) / 0.34));
+        if (leafGrow <= 0.02) continue;
+
+        const leafEase = 1 - Math.pow(1 - leafGrow, 2.4);
+        const origin = stemPointAt(leafStartFrac, baseX, baseY, headX, headY);
+        const dir = leaf.dir;
+        const windLeaf = (Math.sin(time * 1.25 + dir) * 9 + Math.sin(time * 2.3 + dir) * 3) * P.wind * breezeBoost * scale;
+
+        const len = leaf.len * scale * leafEase;
+        const tipX = origin.x + dir * len;
+        const tipY = origin.y + leaf.tipDropY * scale * leafEase + windLeaf * 0.65;
+
+        const midX = origin.x + dir * len * 0.52;
+        const midY = origin.y + leaf.archY * scale * leafEase + windLeaf * 0.35;
+
+        const w = leaf.bladeWidth * scale * leafEase;
+        const upperCtrlX = midX;
+        const upperCtrlY = midY - w;
+        const lowerCtrlX = midX + dir * 6 * scale;
+        const lowerCtrlY = midY + w * 0.42;
+
+        // Subtle node glow where leaf meets stem
+        const nodeGlow = targetCtx.createRadialGradient(origin.x, origin.y, 0, origin.x, origin.y, 7 * scale);
+        nodeGlow.addColorStop(0, 'rgba(155, 245, 170, 0.45)');
+        nodeGlow.addColorStop(1, 'rgba(155, 245, 170, 0)');
+        targetCtx.fillStyle = nodeGlow;
+        targetCtx.beginPath();
+        targetCtx.arc(origin.x, origin.y, 7 * scale, 0, Math.PI * 2);
+        targetCtx.fill();
+
+        // Translucent leaf body
+        targetCtx.shadowBlur = 6 * scale;
+        targetCtx.beginPath();
+        targetCtx.moveTo(origin.x, origin.y);
+        targetCtx.quadraticCurveTo(upperCtrlX, upperCtrlY, tipX, tipY);
+        targetCtx.quadraticCurveTo(lowerCtrlX, lowerCtrlY, origin.x, origin.y);
+        targetCtx.fillStyle = 'rgba(46, 118, 62, 0.16)';
+        targetCtx.fill();
+
+        // Longitudinal veins
+        targetCtx.shadowBlur = 0;
+        for (const vein of leaf.veins) {
+          const tCtrlX = midX + dir * (vein.frac < 0 ? 0 : 4 * scale);
+          const tCtrlY = vein.frac < 0
+            ? midY + vein.frac * w
+            : midY + vein.frac * w * 0.42;
+
+          targetCtx.beginPath();
+          targetCtx.moveTo(origin.x, origin.y);
+          targetCtx.quadraticCurveTo(tCtrlX, tCtrlY, tipX, tipY);
+          targetCtx.strokeStyle = `rgba(134, 228, 150, ${vein.alpha * 0.68})`;
+          targetCtx.lineWidth = 0.75 * scale;
+          targetCtx.stroke();
+        }
+
+        // Crisp luminous edges
+        targetCtx.shadowBlur = 8 * scale;
+        targetCtx.beginPath();
+        targetCtx.moveTo(origin.x, origin.y);
+        targetCtx.quadraticCurveTo(upperCtrlX, upperCtrlY, tipX, tipY);
+        targetCtx.quadraticCurveTo(lowerCtrlX, lowerCtrlY, origin.x, origin.y);
+        targetCtx.strokeStyle = 'rgba(142, 236, 160, 0.76)';
+        targetCtx.lineWidth = 1.05 * scale;
+        targetCtx.stroke();
+
+        // Breathing glow at leaf tip
+        if (leaf.glowTip) {
+          const tipPulse = 0.8 + 0.25 * Math.sin(time * 2.0 + dir);
+          const tipGlow = targetCtx.createRadialGradient(tipX, tipY, 0, tipX, tipY, 13 * scale * tipPulse);
+          tipGlow.addColorStop(0, 'rgba(205, 255, 210, 0.8)');
+          tipGlow.addColorStop(0.4, 'rgba(110, 220, 130, 0.28)');
+          tipGlow.addColorStop(1, 'rgba(110, 220, 130, 0)');
+          targetCtx.fillStyle = tipGlow;
+          targetCtx.beginPath();
+          targetCtx.arc(tipX, tipY, 13 * scale * tipPulse, 0, Math.PI * 2);
+          targetCtx.fill();
+        }
+      }
+
+      targetCtx.restore();
+    }
+
+    function drawFlowerHead(headX, headY, petalRadius, bloomFactor, time) {
+      flowerCtx.clearRect(0, 0, width, height);
+      if (bloomFactor <= 0.02) return;
+
+      flowerCtx.save();
+      flowerCtx.globalCompositeOperation = 'lighter';
+      flowerCtx.lineCap = 'round';
+
+      // Subtle living tilt breathing (±1.6 degrees)
+      const tiltBreath = baseTiltRad + Math.sin(time * 0.65) * 0.028;
+      const cosTilt = Math.cos(tiltBreath);
+      const sinTilt = Math.sin(tiltBreath);
+
+      const lightRad = (P.lightAngle * Math.PI) / 180;
+      const lx = Math.cos(lightRad);
+      const ly = Math.sin(lightRad);
+
+      // Interactive pointer breeze vector
+      const ptrDx = pointer.x - headX;
+      const ptrDy = pointer.y - headY;
+      const ptrDist = Math.hypot(ptrDx, ptrDy);
+      const ptrInfluence = pointer.energy > 0.01 && ptrDist < petalRadius * 1.6
+        ? (1 - ptrDist / (petalRadius * 1.6)) * pointer.energy
+        : 0;
+
+      // Subtle gossamer translucent petal aura beneath the filaments
+      for (const petal of petals) {
+        const pBloom = Math.max(0, Math.min(1, (bloomFactor - petal.bloomDelay) / (1 - petal.bloomDelay)));
+        if (pBloom <= 0.02) continue;
+
+        const pRadius = petalRadius * (0.22 + 0.78 * pBloom);
+        const leftPt = projectFlowerPoint(0.95, petal.centerAngle - petal.halfSpan * 0.85, 0.28 * P.curvature * petal.cupBias, pRadius, headX, headY, 0, 0, cosTilt, sinTilt);
+        const midPt = projectFlowerPoint(1.02 * petal.lenVar, petal.centerAngle, 0.36 * P.curvature * petal.cupBias, pRadius, headX, headY, 0, 0, cosTilt, sinTilt);
+        const rightPt = projectFlowerPoint(0.95, petal.centerAngle + petal.halfSpan * 0.85, 0.28 * P.curvature * petal.cupBias, pRadius, headX, headY, 0, 0, cosTilt, sinTilt);
+
+        const veilCol = mixRgb(COL_PRIMARY, COL_SOFT_PINK_VIOLET, 0.3 + petal.hueShift * 0.5);
+        const veilGrad = flowerCtx.createRadialGradient(headX, headY, pRadius * 0.06, headX, headY, pRadius * 1.02);
+        veilGrad.addColorStop(0, rgba(COL_SECONDARY, 0.065 * pBloom));
+        veilGrad.addColorStop(0.55, rgba(veilCol, 0.038 * pBloom));
+        veilGrad.addColorStop(1, rgba(COL_PRIMARY, 0));
+
+        flowerCtx.beginPath();
+        flowerCtx.moveTo(headX, headY);
+        flowerCtx.quadraticCurveTo(leftPt.x, leftPt.y, midPt.x, midPt.y);
+        flowerCtx.quadraticCurveTo(rightPt.x, rightPt.y, headX, headY);
+        flowerCtx.fillStyle = veilGrad;
+        flowerCtx.fill();
+      }
+
+      // Draw all petals & fibrous strands
+      for (const petal of petals) {
+        const pBloom = Math.max(0, Math.min(1, (bloomFactor - petal.bloomDelay) / (1 - petal.bloomDelay)));
+        if (pBloom <= 0.02) continue;
+
+        const curRadius = petalRadius * (0.22 + 0.78 * pBloom);
+
+        for (const strand of petal.strands) {
+          const gust = Math.sin(time * 1.45 + strand.swayPhase) * 10 + Math.sin(time * 2.7 + strand.swayPhase * 1.3) * 3.5;
+          let sway = gust * P.wind * breezeBoost * scale * strand.swayAmp;
+          let swayY = Math.cos(time * 1.15 + strand.swayPhase) * 5 * P.wind * breezeBoost * scale * strand.swayAmp;
+
+          // Add pointer wind push
+          if (ptrInfluence > 0) {
+            sway += pointer.vx * ptrInfluence * 0.65;
+            swayY += pointer.vy * ptrInfluence * 0.65;
+          }
+
+          // Add tap ripple wave push
+          let rippleBoost = 0;
+          if (ripples.length > 0) {
+            const angDiff = Math.cos(strand.knots[2].angle - ripples[0].angle);
+            for (const rp of ripples) {
+              const wave = Math.exp(-Math.pow((rp.progress - 0.55) * 3.2, 2));
+              sway += Math.cos(strand.knots[2].angle) * wave * 12 * scale * rp.strength;
+              swayY += Math.sin(strand.knots[2].angle) * wave * 12 * scale * rp.strength;
+              rippleBoost += wave * 0.35 * rp.strength * (0.6 + 0.4 * angDiff);
+            }
+          }
+
+          const pts = [];
+          for (let k = 0; k < strand.knots.length; k++) {
+            const kn = strand.knots[k];
+            pts.push(projectFlowerPoint(kn.r, kn.angle, kn.zLift, curRadius, headX, headY, sway, swayY, cosTilt, sinTilt));
+          }
+
+          const pStart = pts[0];
+          const pEnd = pts[pts.length - 1];
+
+          const dx = pEnd.x - headX;
+          const dy = pEnd.y - headY;
+          const dLen = Math.hypot(dx, dy) || 1;
+          const lightDot = (dx / dLen) * lx + (dy / dLen) * ly;
+          const lightBoost = 0.85 + Math.max(0, lightDot) * 0.34 + rippleBoost;
+
+          const midColor = mixRgb(COL_PRIMARY, COL_DEEP_VIOLET, strand.colorMix * 0.55);
+          const tipColor = mixRgb(COL_PRIMARY, COL_SECONDARY, 0.25 + strand.colorMix * 0.28);
+
+          const grad = flowerCtx.createLinearGradient(pStart.x, pStart.y, pEnd.x, pEnd.y);
+          grad.addColorStop(0, rgba(COL_WHITE, Math.min(1, strand.alpha * 1.15 * lightBoost)));
+          grad.addColorStop(0.28, rgba(COL_SECONDARY, Math.min(1, strand.alpha * 0.95 * lightBoost)));
+          grad.addColorStop(0.65, rgba(midColor, Math.min(1, (strand.alpha * 0.78 * P.gradient + strand.alpha * 0.22) * lightBoost)));
+          grad.addColorStop(1, rgba(tipColor, Math.min(1, strand.alpha * 0.42 * P.translucency + 0.08)));
+
+          flowerCtx.beginPath();
+          flowerCtx.moveTo(pts[0].x, pts[0].y);
+          for (let k = 1; k < pts.length - 1; k++) {
+            const xc = (pts[k].x + pts[k + 1].x) * 0.5;
+            const yc = (pts[k].y + pts[k + 1].y) * 0.5;
+            flowerCtx.quadraticCurveTo(pts[k].x, pts[k].y, xc, yc);
+          }
+          flowerCtx.lineTo(pEnd.x, pEnd.y);
+          flowerCtx.strokeStyle = grad;
+          flowerCtx.lineWidth = strand.width * scale;
+          flowerCtx.stroke();
+
+          // Bioluminescent travelling pulse along select filaments
+          if (strand.hasPulse && pBloom > 0.75) {
+            const cycle = (time * 0.52 + strand.pulseOffset) % 3.2;
+            if (cycle < 1.0) {
+              const idxFloat = cycle * (pts.length - 1);
+              const idx = Math.min(pts.length - 2, Math.floor(idxFloat));
+              const frac = idxFloat - idx;
+              const px = pts[idx].x + (pts[idx + 1].x - pts[idx].x) * frac;
+              const py = pts[idx].y + (pts[idx + 1].y - pts[idx].y) * frac;
+              const pulseAlpha = Math.sin(cycle * Math.PI) * 0.75;
+              flowerCtx.fillStyle = rgba(COL_WHITE, pulseAlpha);
+              flowerCtx.beginPath();
+              flowerCtx.arc(px, py, 1.35 * scale, 0, Math.PI * 2);
+              flowerCtx.fill();
+            }
+          }
+
+          // Tip pinpoint dot & micro ring
+          const tipTwinkle = 0.75 + 0.25 * Math.sin(time * 2.3 + strand.swayPhase);
+          if (strand.hasTipDot && pBloom > 0.45) {
+            flowerCtx.fillStyle = rgba(COL_SECONDARY, Math.min(0.96, strand.alpha * 1.4 * tipTwinkle));
+            flowerCtx.beginPath();
+            flowerCtx.arc(pEnd.x, pEnd.y, (0.78 + strand.width * 0.45) * scale, 0, Math.PI * 2);
+            flowerCtx.fill();
+          }
+
+          if (strand.hasTipRing && pBloom > 0.6) {
+            flowerCtx.strokeStyle = rgba(COL_SECONDARY, strand.alpha * 0.65 * tipTwinkle);
+            flowerCtx.lineWidth = 0.65 * scale;
+            flowerCtx.beginPath();
+            flowerCtx.arc(pEnd.x, pEnd.y, strand.tipRingRadius * scale, 0, Math.PI * 2);
+            flowerCtx.stroke();
+          }
+
+          // Secondary branching wisps
+          for (const br of strand.branches) {
+            const knotIdx = Math.min(strand.knots.length - 1, Math.floor(br.startT * (strand.knots.length - 1)));
+            const kn = strand.knots[knotIdx];
+            const bStart = projectFlowerPoint(kn.r, kn.angle, kn.zLift, curRadius, headX, headY, sway, swayY, cosTilt, sinTilt);
+            const bMidR = (kn.r + br.endR) * 0.52;
+            const bMid = projectFlowerPoint(
+              bMidR,
+              kn.angle + br.forkAngle * 0.55,
+              kn.zLift * 1.15,
+              curRadius,
+              headX,
+              headY,
+              sway * 1.1,
+              swayY * 1.1,
+              cosTilt,
+              sinTilt
+            );
+            const bEnd = projectFlowerPoint(
+              br.endR,
+              kn.angle + br.forkAngle + br.tipCurl,
+              kn.zLift * 1.28,
+              curRadius,
+              headX,
+              headY,
+              sway * 1.25,
+              swayY * 1.25,
+              cosTilt,
+              sinTilt
+            );
+
+            flowerCtx.beginPath();
+            flowerCtx.moveTo(bStart.x, bStart.y);
+            flowerCtx.quadraticCurveTo(bMid.x, bMid.y, bEnd.x, bEnd.y);
+            flowerCtx.strokeStyle = rgba(COL_SECONDARY, br.alpha * 0.45);
+            flowerCtx.lineWidth = 0.58 * scale;
+            flowerCtx.stroke();
+
+            if (br.hasDot && pBloom > 0.55) {
+              flowerCtx.fillStyle = rgba(COL_WHITE, Math.min(0.92, br.alpha * 1.25 * tipTwinkle));
+              flowerCtx.beginPath();
+              flowerCtx.arc(bEnd.x, bEnd.y, 0.92 * scale, 0, Math.PI * 2);
+              flowerCtx.fill();
+            }
+            if (br.hasRing && pBloom > 0.65) {
+              flowerCtx.strokeStyle = rgba(COL_SECONDARY, br.alpha * 0.58);
+              flowerCtx.lineWidth = 0.6 * scale;
+              flowerCtx.beginPath();
+              flowerCtx.arc(bEnd.x, bEnd.y, br.ringRadius * scale, 0, Math.PI * 2);
+              flowerCtx.stroke();
+            }
+          }
+        }
+      }
+
+      // Golden-white stamen crown at center
+      const curBaseRadius = petalRadius * (0.22 + 0.78 * bloomFactor);
+      for (const st of stamens) {
+        const microSway = Math.sin(time * 2.1 + st.phase) * 0.03 * P.wind * breezeBoost;
+        const sEnd = projectFlowerPoint(st.len, st.ang + st.curl + microSway, st.zLift, curBaseRadius, headX, headY, 0, 0, cosTilt, sinTilt);
+        const stCol = st.isGold ? COL_ACCENT : COL_WHITE;
+        const shimmer = 0.78 + 0.22 * Math.sin(time * 2.8 + st.phase);
+        flowerCtx.beginPath();
+        flowerCtx.moveTo(headX, headY);
+        flowerCtx.lineTo(sEnd.x, sEnd.y);
+        flowerCtx.strokeStyle = rgba(stCol, 0.72 * shimmer);
+        flowerCtx.lineWidth = 1.0 * scale;
+        flowerCtx.stroke();
+
+        flowerCtx.fillStyle = rgba(stCol, 0.94 * shimmer);
+        flowerCtx.beginPath();
+        flowerCtx.arc(sEnd.x, sEnd.y, st.tipSize * scale, 0, Math.PI * 2);
+        flowerCtx.fill();
+      }
+
+      // Breathing luminous hotspots
+      const heartPulse = 0.93 + 0.08 * Math.sin(time * 1.35);
+      for (const hs of hotspots) {
+        const hx = headX + hs.ox * curBaseRadius;
+        const hy = headY + hs.oy * curBaseRadius;
+        const hr = hs.r * curBaseRadius * heartPulse;
+        const radGrad = flowerCtx.createRadialGradient(hx, hy, 0, hx, hy, hr);
+        radGrad.addColorStop(0, rgba(hs.col, hs.alpha * bloomFactor));
+        radGrad.addColorStop(0.35, rgba(COL_SECONDARY, hs.alpha * 0.45 * bloomFactor));
+        radGrad.addColorStop(1, rgba(COL_PRIMARY, 0));
+        flowerCtx.fillStyle = radGrad;
+        flowerCtx.beginPath();
+        flowerCtx.arc(hx, hy, hr, 0, Math.PI * 2);
+        flowerCtx.fill();
+      }
+
+      flowerCtx.restore();
+    }
+
+    function drawParticleLayer(list, time, isFg) {
+      ctx.save();
+      ctx.globalCompositeOperation = 'screen';
+
+      const motionScale = P.particleMotion * P.speed * 0.48;
+      for (const pt of list) {
+        const driftX = Math.sin(time * 0.65 + pt.phase) * pt.driftAmp;
+        let px = ((pt.nx + pt.vx * time * motionScale + driftX + 10) % 1) * width;
+        let py = ((pt.ny + pt.vy * time * motionScale + 10) % 1) * height;
+
+        // Subtle pointer repulsion / swirl on nearby dust
+        if (pointer.energy > 0.02) {
+          const dx = px - pointer.x;
+          const dy = py - pointer.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist < 130 * scale && dist > 1) {
+            const push = (1 - dist / (130 * scale)) * pointer.energy * 14 * scale;
+            px += (dx / dist) * push;
+            py += (dy / dist) * push;
+          }
+        }
+
+        const twinkle = 0.68 + 0.32 * Math.sin(time * pt.pulseSpeed + pt.phase);
+        const a = pt.alpha * twinkle * (isFg ? 1.1 : 1);
+        const r = pt.radius * scale;
+
+        if (pt.isBokeh) {
+          const g = ctx.createRadialGradient(px, py, 0, px, py, r);
+          g.addColorStop(0, rgba(pt.col, a * 0.95));
+          g.addColorStop(0.45, rgba(pt.col, a * 0.42));
+          g.addColorStop(1, rgba(pt.col, 0));
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.arc(px, py, r, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          const g = ctx.createRadialGradient(px, py, 0, px, py, r * 2.2);
+          g.addColorStop(0, rgba(pt.col, Math.min(1, a * 1.35)));
+          g.addColorStop(0.42, rgba(pt.col, a * 0.42));
+          g.addColorStop(1, rgba(pt.col, 0));
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.arc(px, py, r * 2.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      ctx.restore();
+    }
+
+    function drawSpores(headX, headY, petalRadius, bloomFactor, time, dt) {
+      if (bloomFactor < 0.5) return;
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+
+      for (const sp of spores) {
+        if (!paused) {
+          sp.life += dt * sp.speed * P.speed;
+          if (sp.life >= 1) {
+            sp.life -= 1;
+          }
+        }
+        const t = sp.life;
+        const fade = Math.sin(t * Math.PI) * bloomFactor;
+        const startR = petalRadius * 0.14 * sp.dist;
+        const sx = headX + Math.cos(sp.angle) * startR + Math.sin(time * sp.swayFreq + sp.phase) * sp.swayAmp * scale * t;
+        const sy = headY + Math.sin(sp.angle) * startR * 0.65 - t * 135 * scale;
+        const col = sp.isGold ? COL_ACCENT : COL_SECONDARY;
+
+        const r = sp.size * scale * (1 - t * 0.35);
+        const g = ctx.createRadialGradient(sx, sy, 0, sx, sy, r * 2.8);
+        g.addColorStop(0, rgba(COL_WHITE, fade * 0.85));
+        g.addColorStop(0.35, rgba(col, fade * 0.55));
+        g.addColorStop(1, rgba(col, 0));
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(sx, sy, r * 2.8, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.restore();
+    }
+
+    function drawRipples() {
+      if (ripples.length === 0) return;
+      ctx.save();
+      ctx.globalCompositeOperation = 'screen';
+      for (const rp of ripples) {
+        const alpha = (1 - rp.progress) * 0.28 * rp.strength;
+        const r = (18 + rp.progress * 190) * scale;
+        ctx.strokeStyle = rgba(COL_SECONDARY, alpha);
+        ctx.lineWidth = (1.6 - rp.progress * 1.1) * scale;
+        ctx.beginPath();
+        ctx.arc(rp.x, rp.y, r, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function compositeBloom(time) {
+      const breath = 0.92 + 0.08 * Math.sin(time * 1.35);
+
+      bloomNearCtx.clearRect(0, 0, bloomNearCanvas.width, bloomNearCanvas.height);
+      bloomNearCtx.save();
+      bloomNearCtx.filter = `blur(${Math.max(2, Math.round(7 * scale))}px)`;
+      bloomNearCtx.drawImage(flowerCanvas, 0, 0, bloomNearCanvas.width, bloomNearCanvas.height);
+      bloomNearCtx.restore();
+
+      bloomFarCtx.clearRect(0, 0, bloomFarCanvas.width, bloomFarCanvas.height);
+      bloomFarCtx.save();
+      bloomFarCtx.filter = `blur(${Math.max(4, Math.round(18 * scale))}px)`;
+      bloomFarCtx.drawImage(flowerCanvas, 0, 0, bloomFarCanvas.width, bloomFarCanvas.height);
+      bloomFarCtx.restore();
+
+      ctx.save();
+      ctx.globalCompositeOperation = 'screen';
+
+      ctx.globalAlpha = (0.65 * P.bloomFx + 0.25 * P.glow) * breath;
+      ctx.drawImage(bloomFarCanvas, 0, 0, width, height);
+
+      ctx.globalAlpha = (0.85 * P.bloomFx + 0.35 * P.glow) * breath;
+      ctx.drawImage(bloomNearCanvas, 0, 0, width, height);
+
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = 0.96;
+      ctx.drawImage(flowerCanvas, 0, 0, width, height);
+
+      ctx.restore();
+    }
+
+    let paused = false;
+    let startTime = performance.now();
+    let lastFrameTime = startTime;
+    let elapsedOffset = 0;
+    let growthProgress = 0.02; // Smooth unfurl on load!
+
+    function render(now) {
+      requestAnimationFrame(render);
+
+      const dt = Math.min(0.05, Math.max(0.001, (now - lastFrameTime) * 0.001));
+      lastFrameTime = now;
+
+      const time = paused
+        ? elapsedOffset
+        : (elapsedOffset + ((now - startTime) * 0.001) * P.speed);
+
+      if (!paused) {
+        if (growthProgress < 1) {
+          growthProgress = Math.min(1, growthProgress + dt * 0.34 * P.speed);
+        }
+        pointer.energy = Math.max(0, pointer.energy - dt * 1.4);
+        pointer.vx *= 0.92;
+        pointer.vy *= 0.92;
+
+        for (let i = ripples.length - 1; i >= 0; i--) {
+          ripples[i].progress += dt * 0.85;
+          if (ripples[i].progress >= 1) ripples.splice(i, 1);
+        }
+      }
+
+      const gEase = 1 - Math.pow(1 - growthProgress, 3);
+
+      // Background base
+      ctx.fillStyle = P.background;
+      ctx.fillRect(0, 0, width, height);
+
+      // Responsive flower placement
+      const stemPx = P.stemHeight * scale * 0.85;
+      const petalRadius = 215 * P.petalLength * scale;
+      const topPetalReach = petalRadius * 1.02;
+      const totalCompositionH = topPetalReach + stemPx;
+
+      const targetAnchorX = isNarrowLayout
+        ? width * 0.5
+        : (linesVisible ? width * 0.67 : width * 0.535);
+      currentAnchorX += (targetAnchorX - currentAnchorX) * Math.min(1, dt * 6);
+      const anchorX = currentAnchorX;
+
+      const bottomReserve = isNarrowLayout ? (linesVisible ? 182 : 54) : 24;
+      const availH = height - bottomReserve;
+      const topMargin = Math.max(16, (availH - totalCompositionH) * 0.5);
+      const baseY = Math.min(availH, topMargin + totalCompositionH);
+
+      // Ambient cosmic nebula behind flower head
+      const bgGlow = ctx.createRadialGradient(
+        anchorX,
+        baseY - stemPx * 0.96,
+        8,
+        anchorX,
+        baseY - stemPx * 0.92,
+        Math.max(width, height) * 0.62
+      );
+      bgGlow.addColorStop(0, 'rgba(42, 32, 78, 0.28)');
+      bgGlow.addColorStop(0.4, 'rgba(18, 17, 34, 0.16)');
+      bgGlow.addColorStop(1, 'rgba(5, 6, 8, 0)');
+      ctx.fillStyle = bgGlow;
+      ctx.fillRect(0, 0, width, height);
+
+      // Background bokeh
+      drawParticleLayer(bgParticles, time, false);
+
+      // Sway of flower head
+      const windHeadX = (Math.sin(time * 0.85) * 9 + Math.sin(time * 1.75) * 3.5) * P.wind * breezeBoost * scale;
+      const windHeadY = Math.cos(time * 0.7) * 2.8 * P.wind * breezeBoost * scale;
+
+      const headX = anchorX - (isMobile ? 0 : 6 * scale) + windHeadX;
+      const headY = baseY - stemPx + windHeadY;
+
+      // 1. Stem and veined leaves
+      drawStemAndLeaves(ctx, anchorX, baseY, headX, headY, gEase * P.growth, time);
+
+      // 2. Flower head + multi-pass bloom
+      const bloomFactor = Math.max(0, Math.min(1, (gEase - 0.16) / 0.84)) * P.bloom;
+      drawFlowerHead(headX, headY, petalRadius, bloomFactor, time);
+      compositeBloom(time);
+
+      // 3. Rising spores, foreground sparkles, and tap ripples
+      drawSpores(headX, headY, petalRadius, bloomFactor, time, dt);
+      drawParticleLayer(fgParticles, time, true);
+      drawRipples();
+    }
+
+    // Pointer & touch interaction
+    function handlePointerMove(x, y) {
+      if (pointer.active) {
+        pointer.vx = Math.max(-45, Math.min(45, (x - pointer.x) * 0.85));
+        pointer.vy = Math.max(-45, Math.min(45, (y - pointer.y) * 0.85));
+      }
+      pointer.x = x;
+      pointer.y = y;
+      pointer.active = true;
+      pointer.energy = 1;
+    }
+
+    function spawnRipple(x, y) {
+      ripples.push({
+        x,
+        y,
+        angle: Math.atan2(y - height * 0.38, x - width * 0.5),
+        progress: 0,
+        strength: 1
+      });
+      if (ripples.length > 4) ripples.shift();
+    }
+
+    canvas.addEventListener('pointermove', (e) => {
+      handlePointerMove(e.clientX, e.clientY);
+    });
+
+    canvas.addEventListener('pointerdown', (e) => {
+      handlePointerMove(e.clientX, e.clientY);
+      spawnRipple(e.clientX, e.clientY);
+      document.getElementById('hint').classList.add('fade');
+    });
+
+    canvas.addEventListener('pointerleave', () => {
+      pointer.active = false;
+    });
+
+    // Fade onboarding hint automatically after 4.5s
+    setTimeout(() => {
+      document.getElementById('hint').classList.add('fade');
+    }, 4500);
+
+    // HUD Controls
+    document.getElementById('btnPause').addEventListener('click', (e) => {
+      paused = !paused;
+      if (paused) {
+        elapsedOffset += ((performance.now() - startTime) * 0.001) * P.speed;
+      } else {
+        startTime = performance.now();
+      }
+      e.target.textContent = paused ? 'Resume' : 'Pause';
+    });
+
+    document.getElementById('btnReplay').addEventListener('click', () => {
+      growthProgress = 0.02;
+      if (paused) {
+        paused = false;
+        startTime = performance.now();
+        document.getElementById('btnPause').textContent = 'Pause';
+      }
+      if (linesVisible) {
+        renderVerse(verseIndex, false);
+      }
+    });
+
+    document.getElementById('btnBreeze').addEventListener('click', (e) => {
+      breezeBoost = breezeBoost === 1 ? 2.1 : 1;
+      e.target.classList.toggle('active', breezeBoost > 1);
+      e.target.textContent = breezeBoost > 1 ? 'Breeze ×2' : 'Breeze';
+    });
+
+    document.getElementById('btnLines').addEventListener('click', (e) => {
+      linesVisible = !linesVisible;
+      const box = document.getElementById('poemBox');
+      box.classList.toggle('hidden', !linesVisible);
+      e.target.classList.toggle('active', linesVisible);
+      if (linesVisible) {
+        renderVerse(verseIndex, false);
+      }
+      resize();
+    });
+
+    document.getElementById('poemBox').addEventListener('click', () => {
+      verseIndex = (verseIndex + 1) % VERSES.length;
+      renderVerse(verseIndex, false);
+    });
+
+    document.getElementById('btnJson').addEventListener('click', (e) => {
+      const open = document.getElementById('jsonPanel').classList.toggle('open');
+      e.target.classList.toggle('active', open);
+    });
+
+    window.addEventListener('resize', resize);
+
+    buildGeometry();
+    resize();
+    renderVerse(0, true);
+    requestAnimationFrame(render);
+  </script>
+</body>
+</html>
